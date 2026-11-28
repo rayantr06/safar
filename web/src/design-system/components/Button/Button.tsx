@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -45,7 +45,8 @@ export const SafarButton = React.forwardRef<HTMLButtonElement, SafarButtonProps>
         {...props}
       >
         {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-        {children}
+        {/* Slottable marks the element Slot renders as when asChild is set; the spinner goes inside it. */}
+        <Slottable>{children}</Slottable>
       </Comp>
     );
   }
