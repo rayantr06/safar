@@ -1,0 +1,802 @@
+/* ==========================================================
+   SAFAR DZ — Maintenance ("en carénage")
+   Reads the Safar DZ design-system tokens from globals.css.
+   The fallbacks after each var() mirror tokens.css, in case
+   Tailwind does not emit a token that no utility uses.
+   ========================================================== */
+
+.root {
+  /* brand tokens */
+  --c-ocean: var(--color-ocean-blue, #1e4db6);
+  --c-sun: var(--color-sun-gold, #f9bb1a);
+  --c-soft: var(--color-soft-ocean, #8195cd);
+  --c-ink: var(--color-ink, #2e2e2e);
+  --c-cream: var(--color-cream, #fff8ec);
+  --c-sand: var(--color-sand, #e8d9be);
+  --c-sunset: var(--color-sunset, #ff7a59);
+  --c-muted: rgb(46 46 46 / 0.74);
+  --sh-sm: var(--shadow-safar-sm, 0 2px 8px rgba(30, 77, 182, 0.08));
+  --sh-md: var(--shadow-safar-md, 0 8px 24px rgba(30, 77, 182, 0.1));
+  --sh-premium: var(--shadow-safar-premium, 0 24px 64px rgba(30, 77, 182, 0.16));
+  --ease: var(--ease-safar, cubic-bezier(0.16, 1, 0.3, 1));
+  --gutter: 24px;
+
+  /* type roles (next/font variables from the root layout) */
+  --f-ui: var(--font-cascadia);
+  --f-mono: var(--font-cascadia);
+  --f-script: var(--font-pristine);
+  --f-display: var(--font-kumquat);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--c-cream);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 92% -8%, rgb(249 187 26 / 0.2), transparent 70%),
+    radial-gradient(ellipse 50% 40% at -10% 105%, rgb(129 149 205 / 0.18), transparent 70%);
+  color: var(--c-ink);
+  font-family: var(--f-ui);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Arabic: same roles, Arabic-capable faces (loaded in page.tsx) */
+.root[lang="ar"] {
+  --f-ui: var(--font-ar-ui), sans-serif;
+  --f-script: var(--font-ar-script), serif;
+  --f-display: var(--font-ar-display), sans-serif;
+}
+/* SafarButton reads --font-cascadia directly */
+.root[lang="ar"] .ctas {
+  --font-cascadia: var(--font-ar-ui), sans-serif;
+}
+
+/* paper grain */
+.root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.num {
+  font-family: var(--f-mono);
+}
+
+/* ---------- Language switch ---------- */
+.lang {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--c-sand);
+  border-radius: 999px;
+  box-shadow: var(--sh-sm);
+}
+.lang button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--c-muted);
+  font: 600 13px/1 var(--f-mono);
+  letter-spacing: 0.04em;
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+.lang button[lang="ar"] {
+  font-family: var(--font-ar-ui), sans-serif;
+  font-size: 14px;
+  padding-block: 7px;
+  letter-spacing: 0;
+}
+.lang button:hover {
+  color: var(--c-ocean);
+}
+.lang button[aria-pressed="true"] {
+  background: var(--c-ocean);
+  color: #fff;
+}
+.lang button:focus-visible {
+  outline: 2px solid var(--c-ocean);
+  outline-offset: 2px;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 88px);
+  padding-block: clamp(24px, 5vw, 64px) clamp(48px, 6vw, 88px);
+}
+
+/* same as the web app's .travel-stamp */
+.travelStamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 6px 14px;
+  border: 2px dashed currentColor;
+  border-radius: 8px;
+  color: var(--c-ocean);
+  font: 600 12px/1.3 var(--f-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+.root[lang="ar"] .travelStamp {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.travelStamp svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Pristine Script ships without accented glyphs (é, à, ï, ’…):
+   keep French script headings accent-free. */
+.h1 {
+  margin: 0 0 24px;
+  font-family: var(--f-script);
+  font-weight: 400;
+  font-size: clamp(64px, 8.4vw, 116px);
+  line-height: 0.98;
+  color: var(--c-ocean);
+}
+.root[lang="ar"] .h1 {
+  font-weight: 700;
+  line-height: 1.35;
+  font-size: clamp(46px, 5.6vw, 76px);
+}
+.line {
+  display: block;
+}
+
+/* hand-drawn sun-gold underline, same gesture as the logo's swoosh */
+.swoosh {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+.swoosh::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -2%;
+  right: -4%;
+  bottom: 0.02em;
+  height: 0.32em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M4 22 C 70 8, 170 2, 296 12' fill='none' stroke='%23F9BB1A' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  transform-origin: left center;
+  animation: draw 900ms 700ms var(--ease) both;
+}
+.root[dir="rtl"] .swoosh::after {
+  transform-origin: right center;
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.lead {
+  max-width: 34em;
+  margin: 0 0 32px;
+  line-height: 1.7;
+  color: var(--c-muted);
+}
+.root[lang="ar"] .lead {
+  font-size: 18px;
+  line-height: 1.85;
+}
+
+.ctas svg {
+  flex: none;
+}
+
+.mailNote {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+.root[lang="ar"] .mailNote {
+  font-size: 15px;
+}
+.mailNote a {
+  color: var(--c-ocean);
+  font: 600 13px var(--f-mono);
+  text-underline-offset: 3px;
+}
+
+/* ---------- Postcard stack ---------- */
+.heroArt {
+  position: relative;
+  padding: 28px 28px 48px 16px;
+}
+
+.cardBack {
+  position: absolute;
+  inset: 56px 40px 10px 0;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: var(--sh-md);
+  transform: rotate(-5deg);
+  overflow: hidden;
+}
+.cardBack::before {
+  content: "CARTE POSTALE · بطاقة بريدية";
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 600 10px/1 var(--f-mono), var(--font-ar-ui), monospace;
+  letter-spacing: 0.2em;
+  color: var(--c-soft);
+}
+.cardLines {
+  position: absolute;
+  left: 56%;
+  right: 8%;
+  bottom: 16%;
+  display: grid;
+  gap: 18px;
+}
+.cardLines span {
+  height: 1px;
+  background: var(--c-sand);
+}
+.cardDivider {
+  position: absolute;
+  top: 40px;
+  bottom: 18px;
+  left: 50%;
+  width: 1px;
+  background: var(--c-sand);
+}
+
+/* a postcard is a physical object: never mirrored in RTL */
+.postcard {
+  direction: ltr;
+  position: relative;
+  margin: 0;
+  padding: 12px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: var(--sh-premium);
+  transform: rotate(2deg);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+.postcard:hover {
+  transform: rotate(1deg) translateY(-6px);
+  box-shadow: 0 32px 72px rgb(30 77 182 / 0.2);
+}
+.postcardImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--c-sand);
+}
+
+.greet {
+  position: absolute;
+  top: 8%;
+  left: 6%;
+  max-width: 40%;
+  font-family: var(--f-display);
+  font-size: clamp(22px, 2.5vw, 34px);
+  line-height: 1.05;
+  color: var(--c-ocean);
+  transform: rotate(-5deg);
+  text-shadow: 2px 2px 0 var(--c-cream), -1px -1px 0 var(--c-cream);
+}
+.root[lang="ar"] .greet {
+  line-height: 1.5;
+}
+
+/* perforated postage-stamp edge, reused by every stamp */
+.perf {
+  --r: 4px; /* hole radius */
+  --s: 13px; /* hole pitch */
+  --hole: radial-gradient(circle closest-side, #0000 calc(100% - 1px), #000);
+  display: block;
+  padding: 9px;
+  background: #fff;
+  -webkit-mask:
+    linear-gradient(#000 0 0) 50% 50% / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat,
+    var(--hole) 50% calc(-1 * var(--r)) / var(--s) calc(2 * var(--r)) round no-repeat,
+    var(--hole) 50% calc(100% + var(--r)) / var(--s) calc(2 * var(--r)) round no-repeat,
+    var(--hole) calc(-1 * var(--r)) 50% / calc(2 * var(--r)) var(--s) no-repeat round,
+    var(--hole) calc(100% + var(--r)) 50% / calc(2 * var(--r)) var(--s) no-repeat round;
+  mask:
+    linear-gradient(#000 0 0) 50% 50% / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat,
+    var(--hole) 50% calc(-1 * var(--r)) / var(--s) calc(2 * var(--r)) round no-repeat,
+    var(--hole) 50% calc(100% + var(--r)) / var(--s) calc(2 * var(--r)) round no-repeat,
+    var(--hole) calc(-1 * var(--r)) 50% / calc(2 * var(--r)) var(--s) no-repeat round,
+    var(--hole) calc(100% + var(--r)) 50% / calc(2 * var(--r)) var(--s) no-repeat round;
+}
+.perf img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cornerStamp {
+  position: absolute;
+  top: -26px;
+  right: -14px;
+  width: clamp(96px, 10vw, 124px);
+  transform: rotate(6deg);
+  filter: drop-shadow(0 6px 10px rgb(30 77 182 / 0.18));
+}
+.cornerStamp .perf {
+  background: var(--c-cream);
+}
+.stampFace {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  aspect-ratio: 4 / 5;
+  border: 1.5px solid var(--c-ocean);
+  padding: 8px 6px;
+  text-align: center;
+}
+.stampFace i {
+  font: 400 16px/1 var(--font-kumquat);
+  font-style: normal;
+  color: var(--c-ink);
+}
+.stampFace b {
+  font: 700 9px/1.2 var(--f-mono);
+  letter-spacing: 0.16em;
+  color: var(--c-ocean);
+}
+
+.postmark {
+  position: absolute;
+  top: 9%;
+  right: 10%;
+  width: clamp(150px, 17vw, 210px);
+  color: var(--c-ocean);
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+.postmark text {
+  fill: currentColor;
+  font-family: var(--f-mono);
+  font-weight: 700;
+}
+
+/* ---------- Harbour bulletin ---------- */
+.harbor {
+  padding-block: 8px clamp(56px, 7vw, 96px);
+}
+.harborHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 36px;
+  padding-top: 36px;
+  border-top: 1.5px dashed var(--c-sand);
+}
+.eyebrow {
+  margin: 0 0 6px;
+  font: 600 12px/1.3 var(--f-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-ocean);
+}
+.root[lang="ar"] .eyebrow {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.h2 {
+  margin: 0;
+  font-family: var(--f-script);
+  font-weight: 400;
+  font-size: clamp(36px, 4.2vw, 52px);
+  line-height: 1.1;
+  color: var(--c-ink);
+}
+.root[lang="ar"] .h2 {
+  font-weight: 700;
+  line-height: 1.4;
+}
+.sub {
+  max-width: 30em;
+  margin: 0;
+  font-size: 14px;
+  color: var(--c-muted);
+}
+.root[lang="ar"] .sub {
+  font-size: 16px;
+}
+
+.stamps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+}
+.stamps li {
+  --tilt: -1.5deg;
+}
+.stamps li:nth-child(2) {
+  --tilt: 1.2deg;
+}
+.stamps li:nth-child(3) {
+  --tilt: -0.6deg;
+}
+.stamps li:nth-child(4) {
+  --tilt: 1.6deg;
+}
+.stamps li:nth-child(5) {
+  --tilt: -1deg;
+}
+
+.stampCard {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+}
+.stampCard:focus-visible {
+  outline: 2px solid var(--c-ocean);
+  outline-offset: 6px;
+}
+.paper {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgb(30 77 182 / 0.14));
+  transform: rotate(var(--tilt));
+  transition: transform 0.4s var(--ease), filter 0.4s var(--ease);
+}
+a.stampCard:hover .paper,
+a.stampCard:focus-visible .paper {
+  transform: rotate(0deg) translateY(-6px);
+  filter: drop-shadow(0 16px 24px rgb(30 77 182 / 0.2));
+}
+.paper img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--c-sand);
+}
+.value {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 3px 7px 2px;
+  background: rgb(255 248 236 / 0.92);
+  border-radius: 4px;
+  font: 700 10px/1.2 var(--f-mono);
+  letter-spacing: 0.12em;
+  color: var(--c-ocean);
+}
+.root[dir="rtl"] .value {
+  left: auto;
+  right: 15px;
+}
+
+.stampName {
+  display: block;
+  margin: 16px 0 4px;
+  font-family: var(--f-display);
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--c-ink);
+}
+.root[lang="ar"] .stampName {
+  font-size: 22px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px/1.3 var(--f-ui);
+  color: var(--c-ocean);
+}
+.root[lang="ar"] .status {
+  font-size: 14px;
+}
+.status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-ocean);
+  box-shadow: 0 0 0 3px rgb(30 77 182 / 0.15);
+}
+.go {
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+a.stampCard:hover .go {
+  transform: translateX(3px);
+}
+.root[dir="rtl"] .go {
+  transform: scaleX(-1);
+}
+.root[dir="rtl"] a.stampCard:hover .go {
+  transform: scaleX(-1) translateX(3px);
+}
+
+.docked .status {
+  color: var(--c-muted);
+}
+.docked .status::before {
+  background: var(--c-sun);
+  box-shadow: 0 0 0 3px rgb(249 187 26 / 0.25);
+}
+
+/* rubber-stamp overprint on the docked stamp */
+.overprint {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  rotate: -16deg;
+  padding: 6px 12px;
+  border: 2.5px solid currentColor;
+  border-radius: 8px;
+  outline: 1.5px solid currentColor;
+  outline-offset: 3px;
+  color: var(--c-sunset);
+  background: rgb(255 248 236 / 0.55);
+  font: 700 13px/1.1 var(--f-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.root[lang="ar"] .overprint {
+  letter-spacing: 0;
+  font-size: 15px;
+}
+
+/* ---------- Footer ---------- */
+.foot {
+  margin-top: auto;
+  padding-bottom: 28px;
+}
+.seaLine {
+  position: relative;
+  height: 56px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.wave {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 40px;
+}
+.sailboat {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  animation: sail 60s linear infinite;
+}
+@keyframes sail {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(calc(min(100vw, 1200px) - 2 * var(--gutter)));
+  }
+}
+.root[dir="rtl"] .sailboat {
+  left: auto;
+  right: 0;
+  animation-name: sail-rtl;
+}
+.root[dir="rtl"] .sailboat svg {
+  transform: scaleX(-1);
+}
+@keyframes sail-rtl {
+  from {
+    transform: translateX(40px);
+  }
+  to {
+    transform: translateX(calc(-1 * (min(100vw, 1200px) - 2 * var(--gutter))));
+  }
+}
+
+.footRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+.root[lang="ar"] .footRow {
+  font-size: 15px;
+}
+.coords {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.coords svg {
+  width: 16px;
+  height: 16px;
+  color: var(--c-soft);
+}
+.coords .num {
+  font-size: 13px;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.socials ul {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--c-sand);
+  color: var(--c-ocean);
+  box-shadow: var(--sh-sm);
+  transition: transform 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+.socials a:hover {
+  background: var(--c-ocean);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.socials svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- Entrance: fade / slide only ---------- */
+.reveal {
+  animation: slide-up 700ms calc(var(--d, 0) * 90ms + 80ms) var(--ease) both;
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.travelStamp.reveal {
+  animation-name: slide-up-tilt;
+}
+@keyframes slide-up-tilt {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+
+.i18n {
+  transition: opacity 0.2s var(--ease);
+}
+.switching .i18n {
+  opacity: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .stamps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .heroArt {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 640px) {
+  .root {
+    --gutter: 16px;
+  }
+  .lang button {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .heroArt {
+    padding: 24px 6px 40px 0;
+  }
+  .cardBack {
+    inset: 48px 24px 8px 0;
+  }
+  .cornerStamp {
+    right: -4px;
+    top: -20px;
+  }
+  .postmark {
+    width: 128px;
+  }
+  .stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+  .stamps li:last-child {
+    grid-column: 1 / -1;
+    width: calc(50% - 8px);
+    justify-self: center;
+  }
+  .stampName {
+    font-size: 18px;
+  }
+  .footRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sailboat {
+    display: none;
+  }
+}
